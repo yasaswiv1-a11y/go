@@ -12,7 +12,7 @@ type Config struct {
 
 func LoadConfig() Config {
 	return Config{
-		DBHost:     valueOrDefault("DB_HOST", "localhost"),
+		DBHost:     valueOrDefault("DB_HOST", "127.0.0.1"),
 		DBPort:     valueOrDefault("DB_PORT", "5432"),
 		DBUser:     valueOrDefault("DB_USER", "training_app"),
 		DBPassword: os.Getenv("DB_PASSWORD"),
