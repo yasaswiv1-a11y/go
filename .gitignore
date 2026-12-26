@@ -5,4 +5,5 @@ bin/
 dist/
 *.dump
 *.backup
+.env
 Thumbs.db

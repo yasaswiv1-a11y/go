@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Training App",
+    "description": "Product CRUD requests for the local Go training app.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns a JSON array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create product",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set('productId', String(Math.floor(Math.random() * 900000) + 100000));"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('returns 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('returns the created product', function () { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('productId'))); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{productId}},\n  \"name\": \"Postman Pen\",\n  \"category\": \"Stationery\",\n  \"price\": 2.5,\n  \"stock\": 25\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "Get product by ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('returns the requested product', function () { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('productId'))); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Update product",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Postman Pen\",\n  \"category\": \"Stationery\",\n  \"price\": 3,\n  \"stock\": 20\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/products/{{productId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('returns the updated name', function () { pm.expect(pm.response.json().name).to.eql('Updated Postman Pen'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Delete product",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/products/{{productId}}" },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": ["pm.test('returns 204', function () { pm.response.to.have.status(204); });"],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Invalid product ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/not-an-id" },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('returns 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('returns a JSON error', function () { pm.expect(pm.response.json().error).to.be.a('string'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Missing product",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/2147483000" },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('returns 404', function () { pm.response.to.have.status(404); });",
+            "pm.test('returns a JSON error', function () { pm.expect(pm.response.json().error).to.eql('product not found'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    }
+  ]
+}
